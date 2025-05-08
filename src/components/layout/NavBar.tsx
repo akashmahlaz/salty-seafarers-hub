@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from "@/components/ui/button";
 import { 
   Search, 
@@ -17,18 +17,21 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useUser } from '@/contexts/UserContext';
 
 const NavBar = () => {
   const isMobile = useIsMobile();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const { user, logout } = useUser();
+  const navigate = useNavigate();
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
   };
 
-  const handleLogin = () => {
-    setIsAuthenticated(true);
+  const handleLogout = () => {
+    logout();
+    navigate('/');
   };
 
   return (
@@ -59,7 +62,7 @@ const NavBar = () => {
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-1">
-            {isAuthenticated ? (
+            {user ? (
               <>
                 <Button variant="ghost" size="icon">
                   <Bell className="h-5 w-5" />
@@ -72,13 +75,13 @@ const NavBar = () => {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem>
-                      <Link to="/profile">My Profile</Link>
+                      <Link to="/profile" className="w-full">My Profile</Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem>
-                      <Link to="/dashboard">Dashboard</Link>
+                      <Link to="/dashboard" className="w-full">Dashboard</Link>
                     </DropdownMenuItem>
-                    <DropdownMenuItem>
-                      <button onClick={() => setIsAuthenticated(false)}>Logout</button>
+                    <DropdownMenuItem onClick={handleLogout}>
+                      Logout
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -116,7 +119,7 @@ const NavBar = () => {
                 />
               </div>
             </div>
-            {isAuthenticated ? (
+            {user ? (
               <div className="flex flex-col space-y-2">
                 <Button variant="ghost" className="justify-start" asChild>
                   <Link to="/profile">My Profile</Link>
@@ -127,7 +130,7 @@ const NavBar = () => {
                 <Button 
                   variant="outline" 
                   className="justify-start" 
-                  onClick={() => setIsAuthenticated(false)}
+                  onClick={handleLogout}
                 >
                   Logout
                 </Button>

@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
+import { useUser } from "@/contexts/UserContext";
 
 const Register = () => {
   const [email, setEmail] = useState("");
@@ -14,7 +15,7 @@ const Register = () => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [accepted, setAccepted] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const { register, isLoading } = useUser();
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -39,27 +40,21 @@ const Register = () => {
       return;
     }
 
-    setIsLoading(true);
+    const success = await register(email, username, password);
     
-    // Simulate API call
-    setTimeout(() => {
-      // This is just a placeholder for registration logic
-      // In a real app, you'd send this data to a backend
-      if (email && username && password) {
-        toast({
-          title: "Account created",
-          description: "Welcome to SailorsHub! Please check your email to verify your account."
-        });
-        navigate("/login");
-      } else {
-        toast({
-          variant: "destructive",
-          title: "Registration failed",
-          description: "Please check your information and try again."
-        });
-      }
-      setIsLoading(false);
-    }, 1000);
+    if (success) {
+      toast({
+        title: "Account created",
+        description: "Welcome to SailorsHub! Your account has been created."
+      });
+      navigate("/");
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Registration failed",
+        description: "Please check your information and try again."
+      });
+    }
   };
 
   return (

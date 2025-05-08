@@ -6,37 +6,33 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { useUser } from "@/contexts/UserContext";
 
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
+  const { login, isLoading } = useUser();
   const { toast } = useToast();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
     
-    // Simulate API call
-    setTimeout(() => {
-      // This is just a placeholder for authentication logic
-      // In a real app, you'd verify credentials against a backend
-      if (email && password) {
-        toast({
-          title: "Login successful",
-          description: "Welcome back to SailorsHub!"
-        });
-        navigate("/");
-      } else {
-        toast({
-          variant: "destructive",
-          title: "Login failed",
-          description: "Please check your credentials and try again."
-        });
-      }
-      setIsLoading(false);
-    }, 1000);
+    const success = await login(email, password);
+    
+    if (success) {
+      toast({
+        title: "Login successful",
+        description: "Welcome back to SailorsHub!"
+      });
+      navigate("/");
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Login failed",
+        description: "Please check your credentials and try again."
+      });
+    }
   };
 
   return (
